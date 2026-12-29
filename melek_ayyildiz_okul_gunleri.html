@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Melek Ayyıldız — Okul Günleri</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#fff}
+#game{position:fixed;inset:0}canvas{display:block}
+#top{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.pill{background:#101923d9;border:1px solid #ffffff28;border-radius:14px;padding:9px 12px;font-size:12px;backdrop-filter:blur(8px);box-shadow:0 5px 20px #0005}
+#hint{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#101923e8;border:1px solid #ffffff30;border-radius:15px;padding:11px 16px;font-size:13px;text-align:center;max-width:90%;display:none}
+#dialog{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);width:min(520px,92vw);background:#111c28f2;border:1px solid #ffffff35;border-radius:18px;padding:16px;display:none;box-shadow:0 12px 50px #0009}
+#dialog strong{display:block;color:#9ed8ff;margin-bottom:6px}#dialog p{margin:0 0 12px;font-size:14px;line-height:1.45}
+#dialog button,.mainbtn{border:0;border-radius:12px;background:#69b9f4;color:#08131c;font-weight:800;padding:10px 16px}
+#start{position:fixed;inset:0;background:linear-gradient(#09111bdc,#09111bf2),radial-gradient(circle at 50% 30%,#31536c,#0b1118);display:flex;align-items:center;justify-content:center;padding:22px}
+.panel{width:min(500px,100%);background:#111d29;border:1px solid #ffffff25;border-radius:24px;padding:24px;box-shadow:0 20px 70px #0008}
+h1{font-size:clamp(27px,7vw,42px);line-height:1.03;margin:0 0 8px}.sub{color:#b6c9d8;font-size:14px;line-height:1.5;margin:0 0 20px}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:16px 0 20px}
+.choice{border:1px solid #ffffff2c;background:#1a2a39;border-radius:16px;padding:12px 6px;text-align:center;color:white}
+.choice.active{border-color:#76c5ff;background:#24435b;box-shadow:0 0 0 2px #76c5ff30}
+.avatar{height:58px;width:42px;margin:0 auto 8px;border-radius:18px 18px 12px 12px;background:linear-gradient(#e8b88c 0 28%,#273f59 29% 100%);position:relative}
+.avatar:before{content:"";position:absolute;top:-5px;left:4px;width:34px;height:18px;border-radius:16px 16px 5px 5px;background:#30231d}
+.choice b{display:block}.choice small{color:#b8cbd9}
+.note{font-size:11px;color:#91a6b7;margin-top:14px;line-height:1.45}
+#mobile{position:fixed;bottom:20px;left:16px;display:none;gap:7px;align-items:end}
+.pad{display:grid;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(2,42px);gap:4px}
+.ctrl{border:1px solid #ffffff40;background:#122334cc;color:#fff;border-radius:12px;font-size:17px;touch-action:none}
+#interact{position:fixed;bottom:26px;right:18px;display:none;width:64px;height:64px;border-radius:50%;font-size:12px}
+#switch{position:fixed;top:60px;right:12px;background:#101923d9;border:1px solid #ffffff28;color:#fff;border-radius:12px;padding:8px 10px;display:none;font-size:12px}
+@media(pointer:coarse){#mobile{display:flex}#interact{display:block}#hint{bottom:100px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="top"><div class="pill">🏫 MELEK AYYILDIZ · OKUL GÜNLERİ</div><div class="pill" id="where">Bahçe</div></div>
+<button id="switch">Karakter: Salih ↻</button>
+<div id="hint"></div>
+<div id="dialog"><strong id="who"></strong><p id="say"></p><button id="close">Konuşmayı bitir</button></div>
+<div id="mobile"><div class="pad">
+<button class="ctrl" style="grid-column:2" data-key="w">▲</button>
+<button class="ctrl" style="grid-column:1;grid-row:2" data-key="a">◀</button>
+<button class="ctrl" style="grid-column:2;grid-row:2" data-key="s">▼</button>
+<button class="ctrl" style="grid-column:3;grid-row:2" data-key="d">▶</button>
+</div></div>
+<button class="ctrl" id="interact">KONUŞ</button>
+<div id="start"><div class="panel">
+<h1>Melek Ayyıldız<br><span style="color:#83caff">Okul Günleri</span></h1>
+<p class="sub">Osmaniye'deki okulundan esinlenen 3D okul keşif oyunu. Karakterini seç, bahçede dolaş, binaya gir ve okul arkadaşlarınla tanış.</p>
+<div style="font-weight:700;font-size:13px">Kiminle oynayacaksın?</div>
+<div class="choices">
+<button class="choice active" data-char="Salih"><div class="avatar"></div><b>Salih</b><small>Sen</small></button>
+<button class="choice" data-char="Efe"><div class="avatar" style="background:linear-gradient(#e8b88c 0 28%,#47705a 29% 100%)"></div><b>Efe</b><small>Arkadaşın</small></button>
+<button class="choice" data-char="Kaan"><div class="avatar" style="background:linear-gradient(#e8b88c 0 28%,#65436b 29% 100%)"></div><b>Kaan</b><small>Arkadaşın</small></button>
+</div>
+<button class="mainbtn" id="play" style="width:100%;font-size:16px">OKULA GİR</button>
+<div class="note">Bilgisayar: WASD / yön tuşları · E: konuş / kapıdan gir · Mobil: ekrandaki yön tuşları ve KONUŞ. Bu ilk oynanabilir taslaktır; gerçek okulun iç planı ve fotoğrafları geldikçe birebir yaklaştırılabilir.</div>
+</div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const mount=document.querySelector('#game');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9cc6df);scene.fog=new THREE.Fog(0x9cc6df,38,100);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,180);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;mount.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe6f5ff,0x65704d,2.1));
+const sun=new THREE.DirectionalLight(0xfff1d4,2.3);sun.position.set(-15,28,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;scene.add(sun);
+const mat=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const ground= new THREE.Mesh(new THREE.PlaneGeometry(100,100),mat(0x777c70));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+function cube(x,y,z,w,h,d,color, parent=scene){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function roof(x,z,w,d){const r=cube(x,4.5,z,w+.6,.35,d+.6,0x7b4940);return r}
+function tree(x,z){const g=new THREE.Group();scene.add(g);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,2,8),mat(0x65442c));trunk.position.y=1;g.add(trunk);const crown=new THREE.Mesh(new THREE.SphereGeometry(1.15,10,8),mat(0x3d7047));crown.position.y=2.65;crown.scale.set(1,1.1,1);crown.castShadow=true;g.add(crown);g.position.set(x,0,z)}
+// courtyard
+cube(0,.04,0,44,.08,34,0x85877d);
+cube(0,.08,12,30,.12,7,0x777b78);
+for(let x=-20;x<=20;x+=2.5){cube(x,.08,-16,.12,.12,.12,0xddd4c2)}
+// main school building
+cube(0,2.1,-12,28,4.2,7,0xd8d0bd);cube(0,4.3,-12,28,.35,7.4,0x9c5546);
+for(let x=-11;x<=11;x+=3.1){cube(x,2.25,-8.42,1.55,2.4,.12,0x6e9ba9);cube(x,2.25,-8.32,1.62,.08,.1,0xe6dfd0)}
+// entrance
+cube(0,1.25,-8.2,2.5,2.5,.25,0x5c493c);
+cube(0,2.85,-8.15,4,.28,.45,0x8d4c3f);
+const sign=cube(0,3.55,-8.05,7,.8,.18,0x24475a);
+function textSprite(text){const c=document.createElement('canvas');c.width=1024;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle='#193b50';ctx.fillRect(0,0,1024,128);ctx.fillStyle='white';ctx.font='bold 58px Arial';ctx.textAlign='center';ctx.fillText(text,512,83);const tex=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex}));s.scale.set(7,0.88,1);s.position.set(0,3.55,-7.93);scene.add(s)}textSprite('MELEK AYYILDIZ');
+cube(-9,1.5,-7.8,2.2,3,.4,0x4d392e);cube(9,1.5,-7.8,2.2,3,.4,0x4d392e);
+// wings and windows
+cube(-11,2,-12,5,4,7,0xc9c2b2);cube(11,2,-12,5,4,7,0xc9c2b2);
+for(let x=-12;x<=12;x+=2.5){if(Math.abs(x)<2)continue;cube(x,2.3,-8.38,1.1,1.6,.08,0x668a9c)}
+// rear block / visible side wing
+cube(-17,1.8,-5,5,3.6,12,0xc9c2b2);cube(-17,3.7,-5,5.2,.25,12.2,0x8f5146);
+for(let z=-9;z<0;z+=3)cube(-14.43,2.1,z,0.08,1.4,1.2,0x688a9c);
+// yard objects
+for(const [x,z] of [[-18,9],[-12,12],[14,10],[19,3],[-20,-2],[19,-9]])tree(x,z);
+for(let x=-8;x<=8;x+=8){cube(x,.55,7,3,.22,.8,0x805b42);cube(x,1,6.65,3,.12,.15,0x654733);cube(x,1,7.35,3,.12,.15,0x654733)}
+// basketball court markings
+cube(12,.09,1,12,.025,9,0x697b70);
+const lineMat=mat(0xe6dfc9);function line(x,z,w,d){const o=new THREE.Mesh(new THREE.BoxGeometry(w,.025,d),lineMat);o.position.set(x,.12,z);scene.add(o)}
+line(12,-3,12,.08);line(12,5,12,.08);line(6,1, .08,8);line(18,1,.08,8);
+cube(18,2.1,1,.12,3.7,.12,0xeeeeee);cube(17.1,3.8,1,1.8,.12,.12,0xffffff);cube(16.2,3.3,1,1,.08,.08,0xd8a35a);
+// garden beds
+for(const [x,z] of [[-7,11],[2,13],[8,11]]){cube(x,.22,z,4,.4,1.7,0x6c5137);cube(x,.45,z,3.8,.18,1.5,0x496d43)}
+// classroom room interior behind doorway, teleported inside
+const interior=new THREE.Group();scene.add(interior);interior.visible=false;
+cube(0,-.02,0,16,.12,12,0xc5bda9,interior);
+cube(0,1.8,-6,16,3.6,.3,0xe1d9c8,interior);cube(0,1.8,6,16,3.6,.3,0xe1d9c8,interior);
+cube(-8,1.8,0,.3,3.6,12,0xe1d9c8,interior);cube(8,1.8,0,.3,3.6,12,0xe1d9c8,interior);
+cube(0,3.2,-5.78,5,1.1,.12,0x315b4d,interior);
+for(let z=-3;z<=3;z+=2.2)for(let x=-5;x<=5;x+=2.5){cube(x,.65,z,1.25,.12,.65,0x9a7652,interior);cube(x,.95,z,1.25,.5,.08,0x76583d,interior)}
+for(let x=-5;x<=5;x+=2.5){cube(x,2.5,5.75,1.1,1.5,.12,0x7a9ba6,interior)}
+const ceiling=cube(0,3.65,0,16,.15,12,0xe8e3d8,interior);
+function makePerson(name,color,x,z,isPlayer=false){const g=new THREE.Group();scene.add(g);const body=new THREE.Mesh(new THREE.CapsuleGeometry(.38,.8,4,8),mat(color));body.position.y=1.05;body.castShadow=true;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.29,14,12),mat(0xd6a27c));head.position.y=1.85;head.castShadow=true;g.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.3,12,8,0,Math.PI*2,0,Math.PI*.52),mat(0x30251f));hair.position.y=2.02;g.add(hair);g.position.set(x,0,z);g.userData.name=name;g.userData.isPlayer=isPlayer;return g}
+const player=makePerson('Salih',0x315b85,0,3,true);
+const npcs=[makePerson('Efe',0x47745b,-5,1),makePerson('Kaan',0x70476f,5,2),makePerson('Mert',0x9b7144,-11,-2),makePerson('Öğretmen',0x555c68,3,-10)];
+npcs[0].userData.dialog='Selam Salih! Bahçede biraz takılalım mı?';npcs[1].userData.dialog='Kanka, teneffüste kantine gidelim mi?';npcs[2].userData.dialog='Bugün okul baya kalabalık.';npcs[3].userData.dialog='Gençler, ders başlamadan sınıfa geçin.';
+let selected='Salih',inside=false,near=null;const keys={};let yaw=0;
+function setCharacter(n){selected=n;document.querySelectorAll('.choice').forEach(b=>b.classList.toggle('active',b.dataset.char===n));player.children[0].material=mat(({Salih:0x315b85,Efe:0x47745b,Kaan:0x70476f})[n]);player.userData.name=n;document.querySelector('#switch').textContent='Karakter: '+n+' ↻'}
+document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>setCharacter(b.dataset.char));
+document.querySelector('#play').onclick=()=>{document.querySelector('#start').style.display='none';document.querySelector('#switch').style.display='block';document.querySelector('#hint').style.display='block';document.querySelector('#hint').textContent='WASD ile yürü · E ile konuş veya binaya gir';};
+document.querySelector('#switch').onclick=()=>{const a=['Salih','Efe','Kaan'];setCharacter(a[(a.indexOf(selected)+1)%3])};
+function interact(){if(document.querySelector('#dialog').style.display==='block'){document.querySelector('#dialog').style.display='none';return}if(near){document.querySelector('#who').textContent=near.userData.name;document.querySelector('#say').textContent=near.userData.dialog||'Merhaba!';document.querySelector('#dialog').style.display='block';return}
+if(!inside&&Math.hypot(player.position.x,player.position.z+8)<3){inside=true;interior.visible=true;player.position.set(0,0,1);document.querySelector('#where').textContent='Sınıf';document.querySelector('#hint').textContent='Sınıftasın · E ile bahçeye çık';return}
+if(inside){inside=false;interior.visible=false;player.position.set(0,0,-5);document.querySelector('#where').textContent='Bahçe';document.querySelector('#hint').textContent='Bahçedesin · E ile sınıfa gir'}}
+document.querySelector('#close').onclick=()=>document.querySelector('#dialog').style.display='none';
+document.querySelector('#interact').onclick=interact;
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')interact()});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
+const clock=new THREE.Clock();
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);let dx=0,dz=0;if(keys.w||keys.arrowup)dz-=1;if(keys.s||keys.arrowdown)dz+=1;if(keys.a||keys.arrowleft)dx-=1;if(keys.d||keys.arrowright)dx+=1;
+if(dx||dz){const l=Math.hypot(dx,dz);dx/=l;dz/=l;player.position.x+=dx*5*dt;player.position.z+=dz*5*dt;player.rotation.y=Math.atan2(dx,dz);}
+// keep player in playable area
+if(inside){player.position.x=THREE.MathUtils.clamp(player.position.x,-7,7);player.position.z=THREE.MathUtils.clamp(player.position.z,-5,5)}
+else{player.position.x=THREE.MathUtils.clamp(player.position.x,-21,21);player.position.z=THREE.MathUtils.clamp(player.position.z,-14,15);if(player.position.z<-8.7)player.position.z=-8.7}
+near=null;let best=2.1;for(const n of npcs){const d=player.position.distanceTo(n.position);if(d<best){best=d;near=n}}
+if(near&&!inside){document.querySelector('#hint').textContent='E / KONUŞ · '+near.userData.name}
+else if(!inside&&Math.hypot(player.position.x,player.position.z+8)<3){document.querySelector('#hint').textContent='E / KONUŞ · Okul binasına gir'}
+else if(!inside){document.querySelector('#hint').textContent='WASD ile yürü · E ile etkileşim'}
+const target=new THREE.Vector3(player.position.x,player.position.y+1,player.position.z);const camOffset=inside?new THREE.Vector3(0,6,9):new THREE.Vector3(0,7,10);camera.position.lerp(target.clone().add(camOffset),.09);camera.lookAt(target.x,target.y+.2,target.z);
+renderer.render(scene,camera)}
+animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body></html>
